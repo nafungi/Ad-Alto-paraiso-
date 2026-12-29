@@ -44,7 +44,7 @@ footer{background:var(--ink);color:#fff;padding:44px 0;text-align:center}footer 
 <div id="aviso" hidden></div>
 <div class="lema"><div class="w"><p class="olho">Assembleia de Deus · Campo de Campinas</p><h1>Semeando e colhendo até que Cristo volte</h1>
 <p class="olho" style="margin-top:32px" id="prox">Próximo culto</p><div class="relogio" id="relogio"></div>
-<div class="btns"><a class="btn cheio" href="#local">Como chegar</a><a class="btn" href="#oracao">Pedir oração</a></div></div></div>
+<div class="btns"><a class="btn cheio" href="#local">Como chegar</a><button class="btn" id="lembrete">Criar lembrete</button></div></div></div>
 <section id="cultos"><div class="w"><p class="olho">Toda semana</p><h2>Nossos cultos</h2><div class="cultos" id="semana"></div></div></section>
 <section class="escuro"><div class="w"><p class="olho">Versículo do dia</p><blockquote id="vd"></blockquote><p class="mut" id="vr" style="margin-bottom:20px"></p><button id="copv">Copiar versículo</button></div></section>
 <section id="calendario" class="soft"><div class="w duas"><div><p class="olho">Programação</p><h2>Calendário</h2><div class="row"><button id="ant" aria-label="Mês anterior">‹</button><span id="mes"></span><button id="seg" aria-label="Próximo mês">›</button></div><div class="cal" id="cal"></div></div><div id="lista"></div></div></section>
@@ -89,4 +89,8 @@ fetch('biblia.json').then(r=>r.json()).then(B=>{const liv=$('#liv'),cap=$('#cap'
  $('#vd').textContent=t;$('#vr').textContent=rf;$('#copv').onclick=e=>copiar(t+' ('+rf+')',e.target);$('#of').textContent=B.find(b=>b.id==='2CO').c[8][6]});
 $('#f').onsubmit=async e=>{e.preventDefault();const f=e.target,st=$('#st'),d=Object.fromEntries(new FormData(f));d.aceite=f.aceite.checked;
  try{const r=await fetch('/api/oracao',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)}),j=await r.json();if(!r.ok)throw new Error(j.erro);f.reset();st.textContent='Pedido enviado. Vamos orar com você.'}catch(x){st.textContent=x.message||'Não foi possível enviar.'}};
+$('#lembrete').onclick=()=>{const p=proximo();if(!p){alert('Nenhum culto programado.');return}const[e,q]=p;
+ const f=d=>d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'T'+String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0')+'00';
+ const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//AD Alto Paraiso//PT','BEGIN:VEVENT','UID:'+Date.now()+'@ad-alto-paraiso','DTSTAMP:'+f(new Date()),'DTSTART:'+f(q),'DTEND:'+f(new Date(q.getTime()+36e5)),'SUMMARY:'+e.nome+' - AD Alto Paraíso','LOCATION:Av. Nossa Sra. Aparecida c/ R. São João, Jardim Alto Paraíso, Aparecida de Goiânia - GO','BEGIN:VALARM','TRIGGER:-PT1H','ACTION:DISPLAY','DESCRIPTION:Culto em 1 hora','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+ const a=el('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar;charset=utf-8'}));a.download='culto-ad-alto-paraiso.ics';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
 </script></body></html>
